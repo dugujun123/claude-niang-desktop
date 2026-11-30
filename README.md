@@ -11,6 +11,8 @@ Claude 干活时她捧着书看，身边挂一个状态签，写着正在看哪�
 需要 Node.js 18 以上。
 
 ```bash
+git clone https://github.com/dugujun123/claude-niang-desktop.git
+cd claude-niang-desktop
 npm install     # 会下载一个约 120MB 的 Electron，网慢要等一会
 npm start       # 或者双击「启动.command」
 ```
@@ -20,7 +22,7 @@ npm start       # 或者双击「启动.command」
 ## 接上 Claude Code
 
 ```bash
-claude plugin marketplace add <本仓库的目录或 GitHub 地址>
+claude plugin marketplace add dugujun123/claude-niang-desktop
 claude plugin install niang-desktop@niang-desktop-pet
 ```
 
@@ -39,7 +41,7 @@ Claude 客户端（桌面 App）不开 Code 会话、只聊天的时候没有钩
 
 ```json
 "mcpServers": {
-  "niang-desktop": { "command": "/usr/local/bin/node", "args": ["<本目录>/bin/anchor.cjs"] }
+  "niang-desktop": { "command": "/usr/local/bin/node", "args": ["<克隆下来的目录>/bin/anchor.cjs"] }
 }
 ```
 
