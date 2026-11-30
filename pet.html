@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; -webkit-user-select: none; user-select: none; cursor: default; }
+  #stage { position: absolute; left: 16px; right: 16px; top: 36px; bottom: 0; }
+  #tilt { position: absolute; inset: 0; transform-origin: 50% 0%; transition: transform .12s ease-out; }
+  #mover { position: absolute; inset: 0; transform-origin: 50% 100%; }
+  #body {
+    position: absolute; left: 0; bottom: 0; width: 100%; height: 100%;
+    object-fit: contain; object-position: 50% 100%;
+    transform-origin: 50% 100%; pointer-events: none; -webkit-user-drag: none;
+    animation: breathe 3.4s ease-in-out infinite;
+  }
+  body.working #body { animation-duration: 2.2s; }
+  @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 0.986); } }
+
+  #mover.hop { animation: hop .5s cubic-bezier(.3, .7, .4, 1); }
+  @keyframes hop { 0% { transform: translateY(0); } 35% { transform: translateY(-22px); } 70% { transform: translateY(0) scale(1.04, .94); } 100% { transform: none; } }
+
+  #mover.jump { animation: jump 1s ease-in-out; }
+  @keyframes jump {
+    0% { transform: translateY(0); } 20% { transform: translateY(-30px); } 40% { transform: translateY(0) scale(1.05, .93); }
+    60% { transform: translateY(-18px); } 80% { transform: translateY(0) scale(1.03, .96); } 100% { transform: none; }
+  }
+
+  #mover.shake { animation: shake .6s ease-in-out; }
+  @keyframes shake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-5deg); } 40% { transform: rotate(5deg); } 60% { transform: rotate(-3deg); } 80% { transform: rotate(3deg); } }
+
+  #mover.squash { animation: squash .32s ease-out; }
+  @keyframes squash { 0% { transform: scale(1.12, .84); } 60% { transform: scale(.97, 1.04); } 100% { transform: none; } }
+</style>
+</head>
+<body class="idle">
+  <div id="stage"><div id="tilt"><div id="mover"><img id="body" src="assets/body/idle.png" alt=""></div></div></div>
+  <script src="pet.js"></script>
+</body>
+</html>

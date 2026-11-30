@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<style>
+  html, body { margin: 0; background: transparent; overflow: hidden; -webkit-user-select: none; user-select: none; cursor: default;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  #tag {
+    position: absolute; left: 4px; top: 4px; width: max-content; min-width: 96px; max-width: 240px;
+    padding: 5px 10px 7px; background: #fffaf3; border: 1.5px solid #e8833a; border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(120, 60, 20, .2); color: #3a2418;
+    opacity: 0; transform: translateY(4px); transition: opacity .18s ease, transform .18s ease;
+  }
+  #tag.on { opacity: 1; transform: none; }
+  #line { font-size: 13px; font-weight: 700; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #icon { margin-right: 4px; }
+  #sub { font-size: 11px; color: #8a6a55; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #sub:empty { display: none; }
+  #bar { position: relative; height: 4px; margin-top: 5px; border-radius: 2px; background: rgba(232, 131, 58, .18); overflow: hidden; }
+  #fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 2px; background: #e8833a; transition: width .35s ease; }
+  #fill.indet { width: 32%; animation: slide 1.5s ease-in-out infinite; }
+  @keyframes slide { 0% { left: -32%; } 100% { left: 100%; } }
+  #tag.wait { border-color: #e2a32b; background: #fff6e2; }
+  #tag.wait #fill { background: #e2a32b; }
+  #tag.done { border-color: #4aa36b; }
+  #tag.done #fill { background: #4aa36b; }
+  #tag.error { border-color: #d6574b; }
+  #tag.error #fill { background: #d6574b; }
+</style>
+</head>
+<body>
+  <div id="tag"><div id="line"><span id="icon"></span><span id="text"></span></div><div id="sub"></div><div id="bar"><div id="fill"></div></div></div>
+  <script src="status.js"></script>
+</body>
+</html>

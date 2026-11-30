@@ -1,0 +1,17 @@
+{
+  "name": "niang-desktop-pet",
+  "productName": "Claude娘桌宠",
+  "version": "0.2.0",
+  "description": "Claude 娘桌宠：待在桌面上，跟着 Claude Code 干活、欢呼、求批准，还会提醒你起来活动",
+  "main": "main.cjs",
+  "private": true,
+  "license": "MIT",
+  "author": "独孤菌",
+  "scripts": {
+    "start": "node bin/start.cjs",
+    "test": "node test/run-tests.cjs"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "niang-desktop",
+  "version": "0.2.1",
+  "description": "把 Claude Code 的动静转给桌面上的 Claude 娘：干活时看书、身边挂着进度签，干完欢呼，要你批准时举卡片；带上是哪个端（客户端、编辑器、终端）。会话开始时桌宠没开着就把她叫起来。",
+  "author": {
+    "name": "独孤菌"
+  },
+  "license": "MIT"
+}

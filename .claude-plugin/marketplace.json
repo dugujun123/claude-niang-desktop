@@ -1,0 +1,14 @@
+{
+  "name": "niang-desktop-pet",
+  "description": "Claude 娘桌宠：桌面上陪你干活的 Claude 娘，跟着 Claude Code 的动静做反应",
+  "owner": {
+    "name": "独孤菌"
+  },
+  "plugins": [
+    {
+      "name": "niang-desktop",
+      "source": "./claude-plugin",
+      "description": "Claude 娘桌宠的 Claude Code 联动插件"
+    }
+  ]
+}
