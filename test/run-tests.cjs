@@ -3,7 +3,7 @@
 const assert = require('assert');
 const http = require('http');
 const { SessionTracker, RM_RE, GIT_UNDO_RE, TEST_RE, FAIL_RE } = require('../lib/events.cjs');
-const { step, throwVelocity } = require('../lib/physics.cjs');
+const { step, throwVelocity, turn, TURN_PX, PICK_PX } = require('../lib/physics.cjs');
 const { isTrustedLocalRequest, startServer } = require('../lib/server.cjs');
 const { normalize } = require('../lib/settings.cjs');
 const { POSES, CLICK, REST, pick, isPose } = require('../lib/lines.cjs');
@@ -497,6 +497,46 @@ test('甩出速度按松手前 90 毫秒算，太慢的轨迹算 0', () => {
   assert.ok(Math.abs(v.vy - 200) < 1);
   assert.deepStrictEqual(throwVelocity([{ t: 0, x: 0, y: 0 }], 10), { vx: 0, vy: 0 });
   assert.ok(throwVelocity([{ t: 990, x: 0, y: 0 }, { t: 1000, x: 900, y: 0 }], 1000).vx <= 2800);
+});
+
+// ---------- 悬空时的朝向 ----------
+const pickUp = (dir, x) => ({ dir, far: x, fresh: true });
+const walkX = (f, xs) => xs.map(x => turn(f, x));
+
+test('拎起来往左拖就朝左、往右拖就朝右，第一下就定', () => {
+  assert.deepStrictEqual(walkX(pickUp(1, 500), [499, 498, 497]), [1, 1, -1]);
+  assert.deepStrictEqual(walkX(pickUp(-1, 500), [501, 502, 503]), [-1, -1, 1]);
+  assert.deepStrictEqual(walkX(pickUp(1, 500), [510, 520]), [1, 1]); // 本来就朝右，往右拖不变
+});
+
+test('竖着拎起来不转身，沿用上次的朝向', () => {
+  assert.deepStrictEqual(walkX(pickUp(-1, 500), [501, 499, 502, 500]), [-1, -1, -1, -1]);
+  assert.deepStrictEqual(walkX(pickUp(1, 500), [499, 501, 498]), [1, 1, 1]);
+});
+
+test('定了朝向以后，左右晃不到 12 像素不来回翻，往回挪够才转身', () => {
+  const f = pickUp(1, 0);
+  walkX(f, [10, 50, 100]); // 一路往右，最远到 100
+  assert.deepStrictEqual(walkX(f, [95, 99, 90, 100, 89]), [1, 1, 1, 1, 1]); // 往回最多 11 像素
+  assert.strictEqual(turn(f, 88), -1); // 从最远的 100 往回挪满 12：转身朝左
+  assert.deepStrictEqual(walkX(f, [70, 75, 81]), [-1, -1, -1]); // 朝左最远到 70，往回 11 不转
+  assert.strictEqual(turn(f, 82), 1);
+  assert.strictEqual(TURN_PX, 12);
+  assert.strictEqual(PICK_PX, 3);
+});
+
+test('往左甩出去撞墙弹回来，悬空时跟着转身朝右', () => {
+  const f = pickUp(1, 300);
+  let s = { x: 300, y: 300, vx: -2400, vy: -300 };
+  const dirs = [];
+  for (let i = 0; i < 3 * 60 && !s.settled; i++) {
+    s = step(s, B, 1 / 60);
+    dirs.push(turn(f, s.x));
+  }
+  const firstLeft = dirs.indexOf(-1);
+  assert.ok(firstLeft === 0, '甩出去第一帧就该朝左');
+  assert.ok(dirs.indexOf(1, firstLeft) > firstLeft, '撞墙弹回来该转回朝右');
+  assert.strictEqual(dirs[dirs.length - 1], 1);
 });
 
 // ---------- 设置 ----------

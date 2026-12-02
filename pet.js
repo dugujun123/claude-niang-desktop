@@ -22,10 +22,13 @@ const STATES = ['idle', 'working', 'done', 'doze'];
 const SIT_DOWN = [['sitdown1', 100], ['sitdown2', 100]];
 // 落地：屈膝一下再站好
 const LAND = [['crouch', 220]];
+// 有朝向的帧：原图朝右，主进程说朝左时左右镜像。其余帧都是正面，不翻（翻了发花会跑到另一边）
+const TURNS = ['dangle'];
 
 let state = 'idle'; // 主进程给的状态
 let shown = 'idle'; // 正在显示的帧；过渡途中和 state 不一样，命中检测按它算
 let held = false;   // 被拎着或在空中：一直显示悬空那张
+let facing = 1;     // 悬空时朝哪边：1 右、-1 左（主进程按横着挪的方向定）
 let playId = 0;     // 每播一串加一；换状态、被拎起来时没播完的那串发现编号变了就作废
 let playTimer = null;
 
@@ -52,6 +55,12 @@ function show(k) {
   if (shown === k || !SRC[k]) return;
   shown = k;
   img.src = SRC[k];
+  mirror();
+}
+
+// 显示的是有朝向的帧、又该朝左，就左右镜像（换帧和转身时都要重算）
+function mirror() {
+  img.classList.toggle('flip', facing < 0 && TURNS.includes(shown));
 }
 
 function stopPlay() {
@@ -111,6 +120,12 @@ api.onHeld(v => {
   }
 });
 
+// 悬空时转身：往左拖、往左飞朝左，往右朝右
+api.onFace(d => {
+  facing = d < 0 ? -1 : 1;
+  mirror();
+});
+
 const ANIMS = ['hop', 'jump', 'shake', 'squash'];
 function play(cls) {
   if (!ANIMS.includes(cls)) return;
@@ -129,7 +144,8 @@ function opaqueAt(cx, cy) {
   if (!scale) return false;
   const left = r.left + (r.width - h.w * scale) / 2;
   const top = r.bottom - h.h * scale;
-  const ix = Math.floor((cx - left) / scale);
+  const u = (cx - left) / scale;
+  const ix = Math.floor(img.classList.contains('flip') ? h.w - u : u); // 镜像着的时候从右往左数
   const iy = Math.floor((cy - top) / scale);
   // 周围几个像素有不透明就算点中，细描边的地方也好点
   for (let dy = -4; dy <= 4; dy += 4) {

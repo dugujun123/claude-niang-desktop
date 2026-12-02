@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('niang', {
   onDragging: on('pet:dragging'),
   onAct: on('pet:act'),     // 自己玩的小动作：一串 [帧, 毫秒]，播完回到当前状态
   onHeld: on('pet:held'),   // 被拎起来或在空中（true），落地（false）
+  onFace: on('pet:face'),   // 悬空时朝哪边：1 朝右（原图），-1 朝左（镜像）
   // 状态签
   statusSize: s => ipcRenderer.send('status:size', s),
   onStatusShow: on('status:show'),

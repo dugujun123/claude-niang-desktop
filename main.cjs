@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { startServer } = require('./lib/server.cjs');
 const { SessionTracker } = require('./lib/events.cjs');
-const { step, throwVelocity } = require('./lib/physics.cjs');
+const { step, throwVelocity, turn } = require('./lib/physics.cjs');
 const { createStore, REMIND_CHOICES } = require('./lib/settings.cjs');
 const { runDemo } = require('./lib/demo.cjs');
 const { DOZE_AFTER_MS, shouldDoze, wakeBody } = require('./lib/doze.cjs');
@@ -81,6 +81,7 @@ function boot() {
   let doneAt = 0;
   let lastActiveAt = Date.now();         // 上一次有动静（钩子、点她拖她、命令行、休息提醒），打盹从这里算
   let held = false;                      // 被拎着或在空中（本体显示悬空那张）
+  const face = { dir: 1, far: 0, fresh: true }; // 悬空时朝哪边（1 右、-1 左），规则见 lib/physics.cjs 的 turn
   let playTimer = null;                  // 闲着时的下一个小动作
   let trick = null;                      // 正在演的小动作 { name, until }
   let walk = null;                       // 正在溜达
@@ -154,6 +155,7 @@ function boot() {
       const r = step(pos, b, dt);
       pos = { x: r.x, y: r.y, vx: r.vx, vy: r.vy };
       applyPos();
+      track(); // 甩出去撞墙弹回来，跟着转身
       if (r.events.includes('bounce') || r.events.includes('land')) sendPet('pet:anim', 'squash');
       if (r.settled) {
         mode = 'rest';
@@ -242,7 +244,18 @@ function boot() {
   function setHeld(v) {
     if (held === !!v) return;
     held = !!v;
+    if (held) { // 每次拎起来重新定朝向：先按上次的朝向，横着一挪就按挪的方向转
+      face.far = pos.x;
+      face.fresh = true;
+    }
     sendPet('pet:held', held);
+  }
+
+  // 悬空时按横着挪的方向转身：往左拖、往左飞就朝左（页面把悬空图镜像），往右就朝右
+  function track() {
+    if (!held) return;
+    const was = face.dir;
+    if (turn(face, pos.x) !== was) sendPet('pet:face', face.dir);
   }
 
   function apply(r) {
@@ -776,7 +789,7 @@ function boot() {
     if (p === '/debug/state') {
       const b = bounds();
       return {
-        pos, mode, body, held, walk: !!walk, trick, bubble: { visible: bubble.visible, last: bubble.last, bounds: bubbleWin.getBounds() }, pet: petWin.getBounds(), floor: b.floor, right: b.right,
+        pos, mode, body, held, face, walk: !!walk, trick, bubble: { visible: bubble.visible, last: bubble.last, bounds: bubbleWin.getBounds() }, pet: petWin.getBounds(), floor: b.floor, right: b.right,
         status: { visible: status.visible, data: status.data, bounds: statusWin.getBounds() }, anchors: [...anchors.keys()], everSeen, emptySince,
         sessions: [...tracker.sessions.values()].map(s => ({ id: s.id, pid: s.pid, client: s.client, working: s.working, demo: s.demo }))
       };
@@ -833,9 +846,12 @@ function boot() {
       shots.forEach((s, i) => fs.writeFileSync(path.join(dir, `burst_${String(i).padStart(3, '0')}_${s.t}ms_${s.body}.png`), s.png));
       return { t0, shots: shots.map(s => ({ t: s.t, body: s.body })) };
     }
-    if (p === '/debug/renderer') { // 看本体页面里的状态：显示哪帧、拎着没有、预载好了没有
+    if (p === '/debug/renderer') { // 看本体页面里的状态：显示哪帧、拎着没有、朝哪边、预载好了没有；带 x、y 顺便查那一点算不算点在她身上
+      const hx = Number(q.get('x'));
+      const hy = Number(q.get('y'));
+      const probe = q.has('x') && Number.isFinite(hx) && Number.isFinite(hy) ? `opaqueAt(${hx}, ${hy})` : 'null';
       return await petWin.webContents.executeJavaScript(`(async () => ({
-        state, shown, held, playId, frames: Object.keys(hit),
+        state, shown, held, playId, frames: Object.keys(hit), facing, flip: img.classList.contains('flip'), hitAt: ${probe},
         ready: await Promise.race([ready.then(() => 'done'), new Promise(r => setTimeout(() => r('pending'), 300))])
       }))()`);
     }
@@ -895,6 +911,7 @@ function boot() {
     dragSamples.push({ t: now, x: m.sx, y: m.sy });
     if (dragSamples.length > 40) dragSamples.shift();
     applyPos();
+    track();
     sendPet('pet:tilt', throwVelocity(dragSamples, now).vx);
   });
   ipcMain.on('pet:drag-end', (e, m) => {
