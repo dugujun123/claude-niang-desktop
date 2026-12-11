@@ -2,9 +2,11 @@
 
 待在桌面上的 Claude 娘。你一打开 Claude（客户端、VS Code 一类编辑器里的 Claude Code、终端里的 Claude Code），她就自己出来；Claude 都关了，她也跟着下班。
 
+粉丝自制，不是 Anthropic 官方出品。
+
 Claude 干活时她捧着书看，身边挂一个状态签，写着正在看哪个文件、改哪个文件、跑什么命令，第几步、用了多久，Claude 列了待办清单就显示进度条，还写着是哪个端在干活。干完举书欢呼、叮咚一声；Claude 要你批准命令时她举卡片提醒你；压缩上下文、跑 `rm -rf`、git 回滚、测试跑通，她都有对应的表情。没活干的时候她自己玩：伸懒腰、翻翻书、坐下眯一会儿、溜达几步。坐久了还会催你起来活动。
 
-目前在 macOS（Apple 芯片）上测过。代码按 Windows 也能跑来写的，但没在 Windows 上实测。
+目前只在 macOS（Apple 芯片）上测过。「跟着 Claude 开关」只有 macOS 能用：叫醒她靠的 `launch.sh` 只在 Mac 上生成。Windows 上桌宠本身和钩子联动是按能跑来写的，钩子要用到 `sh` 和 `curl`，都没实测。
 
 ## 安装
 
@@ -122,3 +124,9 @@ NIANG_TRACE=/tmp/niang-trace.txt npm start  # 把启动的几个关键点记到�
 ## 许可
 
 代码 MIT。Claude 娘的图片与 [claude-niang-stickers](https://github.com/dugujun123/claude-niang-stickers) 一样，用 CC BY-NC 4.0，不可商用。
+
+## 其他作品
+
+- [claude-pet](https://github.com/dugujun123/claude-pet)：Claude 娘侧边宠物，待在 Claude Code 侧边
+- [claude-niang-stickers](https://github.com/dugujun123/claude-niang-stickers)：Claude 娘表情包 16 张
+- [claude-baton](https://github.com/dugujun123/claude-baton)：主模型用不了时，把会话交给后台另一个 Agent 接着干
